@@ -1,37 +1,26 @@
 # CYBR ELEMENTS
 
+Elemental films and graphics experiments by Cybrdelic. **Fire Studio** is the live simulation. The eight-film collection and its type studies run in the same local launcher.
 
-## Experimental Original snapshot — 2026-10-07
+<p align="center">
+  <a href="https://github.com/cybrdelic/cybr-elements/blob/e21190cb380ccae1c2ea30fe1917d1e7d5675830/docs/fire-studio/evidence/matched-comparison/shallow.mp4"><img src="https://raw.githubusercontent.com/cybrdelic/cybr-elements/e21190cb380ccae1c2ea30fe1917d1e7d5675830/docs/fire-studio/evidence/matched-comparison/readme-hero.gif" alt="Fire Studio Shallow plume from the matched browser orbit" width="100%" /></a><br />
+  <sub><b>Fire Studio · matched orbit</b> &middot; Actual Shallow browser capture &middot; <a href="https://github.com/cybrdelic/cybr-elements/blob/e21190cb380ccae1c2ea30fe1917d1e7d5675830/docs/fire-studio/evidence/matched-comparison/shallow.mp4">Watch full clip (MP4)</a></sub>
+</p>
 
-The default Original engine includes the tested upper-boundary and source-age
-follow-up `5ce5a7f80e52e99fb20db751aa6ed9d9e17f2034`. The former 7.8-second
-boundary rejection was corrected in a bounded Sigil check advancing through
-8.4333 seconds. Native Stop disabled both sources; Restart reset the origin
-and restored the first-step age/clock to 1/30 second. Acceptance safeguards,
-transport, rendering and heat budgets remain unchanged.
+## Gallery
 
-This remains experimental. Sustained ignition is unproved: bounded native
-planes had zero sampled soot and temperature below the fresh ignition threshold.
-Physical advancement was about 0.26–0.51 native seconds per wall second with
-private observers; long sessions, mobile behavior, Fireball and Sooty are not
-certified by these checks. Thermal/source delivery, refined flow and performance
-remain known limits. No thermal tuning accompanies publication.
-
-The previous v5 Original remains selectable through `?runtime=v5`. The v6
-candidate and archive-backed Site v6 are preserved independently; saved Site v5
-also remains available for whole-site rollback. Volume and Sparse retain their
-existing implementations. See [experimental snapshot validation](docs/EXPERIMENTAL_ORIGINAL.md) for scope
-and checks.
-
-Offline elemental rendering and interactive graphics for Cybrdelic. The current
-interactive workspace is **Fire Studio**. The long-term multi-element workspace
-is **Element Studio**; it is a roadmap, not a renamed or completed application.
-
-![Seven rendered elemental studies of the approved 02 sigil](docs/media/elements-02.gif)
-
-The existing GIF shows seven offline films. The current local player includes
-the eighth, Telekinesis, with its latest and previous revisions. These films are
-rendered outputs; Fire Studio evolves and renders its gas state live.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://github.com/cybrdelic/cybr-elements/tree/fix/fire-studio-matched-proof/docs/fire-studio"><img src="https://raw.githubusercontent.com/cybrdelic/cybr-elements/e21190cb380ccae1c2ea30fe1917d1e7d5675830/docs/fire-studio/evidence/matched-comparison/frozen-controls.png" alt="Fire-light and smoke controls from one frozen simulation" width="420" /></a><br />
+      <b>Fire Studio</b><br /><sub>One scene for Shallow, Dense, and experimental Sparse. <a href="https://github.com/cybrdelic/cybr-elements/tree/fix/fire-studio-matched-proof/docs/fire-studio">Watch all three runs</a>.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/media/elements-02.gif" alt="Seven rendered studies of the 02 sigil" width="420" /><br />
+      <b>02 Elemental Films</b><br /><sub>Seven offline studies in this preview. The local player also includes Telekinesis.</sub>
+    </td>
+  </tr>
+</table>
 
 ## Start locally
 
@@ -164,6 +153,28 @@ Accumulated diagnostics, logs, obsolete probes and duplicate iteration archives
 remain in the verified recovery backup and originals. They are excluded from
 the staged tree. This organization makes the project easier to inspect; it does
 not claim a rendering speedup.
+
+## Experimental Original snapshot — 2026-10-07
+
+The default Original engine includes the tested upper-boundary and source-age
+follow-up `5ce5a7f80e52e99fb20db751aa6ed9d9e17f2034`. The former 7.8-second
+boundary rejection was corrected in a bounded Sigil check advancing through
+8.4333 seconds. Native Stop disabled both sources; Restart reset the origin
+and restored the first-step age/clock to 1/30 second. Acceptance safeguards,
+transport, rendering and heat budgets remain unchanged.
+
+This remains experimental. Sustained ignition is unproved: bounded native
+planes had zero sampled soot and temperature below the fresh ignition threshold.
+Physical advancement was about 0.26–0.51 native seconds per wall second with
+private observers; long sessions, mobile behavior, Fireball and Sooty are not
+certified by these checks. Thermal/source delivery, refined flow and performance
+remain known limits. No thermal tuning accompanies publication.
+
+The previous v5 Original remains selectable through `?runtime=v5`. The v6
+candidate and archive-backed Site v6 are preserved independently; saved Site v5
+also remains available for whole-site rollback. Volume and Sparse retain their
+existing implementations. See [experimental snapshot validation](docs/EXPERIMENTAL_ORIGINAL.md) for scope
+and checks.
 
 ## License
 
