@@ -1,24 +1,42 @@
-# Fire Studio: current comparison evidence
+# Fire Studio
 
-This project contains a WebGL Original (Shallow) renderer and WebGPU Dense and experimental Sparse solvers. The RC20 [release procedure](RELEASE.md) documents the production build; the specialized comparison below is a developer fixture, not a replacement production build.
+Three browser fire renderers, one matched scene. Compare the thin WebGL **Shallow** volume with WebGPU **Dense** and **Sparse**, then isolate what each plume contributes to room light and smoke.
 
-![Fire-only spill off, fire-only spill on, and white-backlit smoke with the flame hidden, from the same frozen Shallow simulation](evidence/matched-comparison/frozen-controls.png)
+<p align="center">
+  <a href="evidence/matched-comparison/shallow.mp4"><img src="evidence/matched-comparison/readme-hero.gif" alt="Fire Studio Shallow solver in the same scene and camera used for all variants" width="100%" /></a><br />
+  <sub><b>Original / Shallow</b> &middot; 8-second browser capture of the matched orbit &middot; <a href="evidence/matched-comparison/shallow.mp4">Watch full clip (MP4)</a></sub>
+</p>
 
-| Renderer | Actual-browser orbit preview |
-|---|---|
-| Original / Shallow | [MP4](evidence/matched-comparison/shallow.mp4) |
-| Dense WebGPU | [MP4](evidence/matched-comparison/dense.mp4) |
-| Sparse WebGPU (experimental) | [MP4](evidence/matched-comparison/sparse.mp4) |
+## Gallery
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="evidence/matched-comparison/shallow.mp4"><img src="evidence/matched-comparison/readme-detail-a.jpg" alt="Shallow · Flame" width="300" /></a><br />
+      <b>Shallow · Flame</b><br />
+      <sub>Burner and near-room spill in the Original capture.</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="evidence/matched-comparison/shallow.mp4"><img src="evidence/matched-comparison/readme-detail-b.jpg" alt="Shallow · Profile" width="300" /></a><br />
+      <b>Shallow · Profile</b><br />
+      <sub>A second angle from the matched orbit.</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="evidence/matched-comparison/frozen-controls.png"><img src="evidence/matched-comparison/frozen-controls.png" alt="Fire spill and smoke" width="300" /></a><br />
+      <b>Fire spill and smoke</b><br />
+      <sub>Three light controls applied to one frozen Shallow state.</sub>
+    </td>
+  </tr>
+</table>
 
-## What the controls show
+[Watch Dense WebGPU](evidence/matched-comparison/dense.mp4) · [Watch experimental Sparse WebGPU](evidence/matched-comparison/sparse.mp4)
 
-The first two stills change only fire-driven spill; the flame itself remains visible. The third reuses the frozen simulation with a white backlight and visible flame suppressed. The warm floor response is small and localized in this dark room. The smoke is present, but it needs the backlight to read clearly.
+## Highlights
 
-The three orbit clips follow the same world-space camera and matched neutral-disc fixture, with no logs. They are derived from actual compositor captures and retimed to eight-second playback without inventing interpolated frames. They are not a display-FPS test. The original/Shallow plume is shorter and brighter; the WebGPU variants are taller, darker and show embers. The test does not establish combustion or visual equivalence between solvers.
+- **Same view for three solvers.** The camera, exposed round burner, and scene stayed fixed. The clips use actual compositor frames retimed to eight seconds, not interpolated frames or a display-FPS score.
+- **Separate smoke from firelight.** In the frozen test, the flame lights the nearby floor; a separate backlight makes the smoke readable.
+- **Repeat the matched run.** The fixture omits unrelated scene branches at shader compile time. It is a developer comparison, not the [production release](RELEASE.md).
 
-On the RTX 4060 Laptop, two generic WebGPU pipelines took long enough to hit the 60-second initialization timeout. The scope-limited matched fixture skips unused wood/power branches; those two pipelines each compiled in under 0.25 seconds in the recorded tests. This result does not establish sustained frame rate or apply to the general renderer. The [receipt](evidence/matched-comparison/receipt.json) records exact simulation and capture details.
-
-## Reproduce locally
+## Quick start and verification
 
 From the source checkout, run:
 
@@ -35,3 +53,10 @@ Open the server root with one of the following query strings:
 - Sparse: replace `simulation=volume` with `simulation=sparse`.
 
 The script verifies the reviewed source and writes only to a fresh ignored fixture directory. It links large unchanged assets for read-only serving; the host must permit directory symlinks. Use a trusted local checkout and do not edit linked assets through the fixture. Separate GPU hardware and performance verification remain necessary for other devices.
+
+
+## Project layout
+
+- [`RELEASE.md`](RELEASE.md) — production entry and release procedure.
+- [`../../tools/fire-studio/matched-comparison/`](../../tools/fire-studio/matched-comparison/) — matched scene and verification scripts.
+- [Capture receipt](evidence/matched-comparison/receipt.json) — settings, exact solver variants and timing scope.
