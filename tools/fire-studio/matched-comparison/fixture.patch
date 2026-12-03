@@ -1,0 +1,278 @@
+--- a/fire.js
++++ b/fire.js
+@@ -0,0 +1 @@
++import {matchedViewMode,comparisonCamera,recordComparison} from './matched-camera.js?v=studio-rc-20';
+@@ -19,0 +21 @@
++  const matchedDisc=new URL(location.href).searchParams.get('matchedDisc')==='1';
+@@ -29 +31 @@
+-  const RW = 896, RH = 504;
++  const RW = (qaParams.has("proofCapture")||qaParams.has("compareReduced"))?240:896, RH = (qaParams.has("proofCapture")||qaParams.has("compareReduced"))?135:504;
+@@ -88,2 +90,2 @@
+-  let viewZoom=1, panX=0, panY=0, panTool=false, panGesture=null;
+-  const lensTan=()=>.3443276133/viewZoom;
++  let viewZoom=1.25, panX=0, panY=0, panTool=false, panGesture=null;
++  const lensTan=()=>matchedMode?comparisonCamera(matchedMode,elapsed).tan:.3443276133/viewZoom;
+@@ -96,0 +99,2 @@
++  const matchedMode=matchedViewMode(qaParams);
++  let elapsed=0;
+@@ -97,0 +102 @@
++    if(matchedMode) return comparisonCamera(matchedMode,elapsed);
+@@ -106 +111 @@
+-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
++  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
+@@ -109 +114,5 @@
+-  const probe=legacyProbe(gl);
++  const probe=qaParams.has('timingOnly')?{begin(){},end(){},poll(){}}:legacyProbe(gl);
++ if (qaParams.has('compare')) {
++   const dbg=gl.getExtension('WEBGL_debug_renderer_info');
++   window.__fireConfig={renderer:dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),sim:[NX,NZ,DEPTH],internal:[RW,RH],camera:camera(),tan:lensTan()};
++ }
+@@ -123,0 +133 @@
++  #define MATCHED_DISC ${matchedDisc?1:0}
+@@ -132,0 +143 @@
++float matchedFeed(vec3 q){float a=clamp((length(q.xz)-.10)/.06,0.,1.);float y=(q.y-.14)/.05;return q.y>=0.&&abs(y)<3.?(1.-a*a*(3.-2.*a))*exp(-y*y):0.;}
+@@ -274,0 +286,3 @@
++    #if MATCHED_DISC
++    brush=matchedFeed(vec3(worldX,worldZ,worldY));jet=vec3(0.,1.,0.);
++    #else
+@@ -275,0 +290 @@
++    #endif
+@@ -687 +702 @@
+-    const hasProps=activeWoodMesh||freeMode&&(emitterKind===1||emitterKind===2||(emitterKind>=16&&emitterKind<=20));
++    const hasProps=!matchedDisc&&(activeWoodMesh||freeMode&&(emitterKind===1||emitterKind===2||(emitterKind>=16&&emitterKind<=20)));
+@@ -735,0 +751 @@
++    if(qaParams.has("proofCapture")&&!qaParams.has("timingOnly")) { const key=Math.floor(elapsed*12+.001), frames=(window.__ORIGINAL_FRAMES__??={}); if(key<10&&!frames[key])frames[key]={t:elapsed,png:canvas.toDataURL(),error:gl.getError()}; }
+@@ -773 +789 @@
+-    const thermalPath=name==='cybr-tree'?'forest-tree/wood-solid.rgba16.bin':['logs','house','wood-sigil'].includes(name)?name+'/solid.rgba16.bin':name+'.rgba16.bin';
++    const thermalPath=name==='cybr-tree'?'forest-tree/wood-solid.rgba16.bin?v=studio-rc-20':['logs','house','wood-sigil'].includes(name)?name+'/solid.rgba16.bin?v=studio-rc-20':name+'.rgba16.bin?v=studio-rc-20';
+@@ -1020 +1036 @@
+-  let paused = false, elapsed = 0, accumulator = 0, lastFrame = performance.now();
++  let paused = false, accumulator = 0, lastFrame = performance.now();
+@@ -1141 +1157,15 @@
+-    if (drawn) { draw(); observedDraws++; needsDraw = false; }
++    if (drawn) {
++     draw(); observedDraws++; needsDraw = false;
++     if(qaParams.has('compare')&&steps&&!gl.isContextLost()){
++       recordComparison('Shallow',elapsed,steps,matchedMode);
++       (window.__fireTimes??=[]).push([performance.now(),elapsed,steps]);
++       if(!qaParams.has('timingOnly')&&(qaParams.has('compareReduced')||qaParams.has('compareStock'))&&(qaParams.has("compareStock")&&qaParams.has("compareStop")?[12,37,60]:qaParams.has("compareDepth32")?[5,13,24]:[2,5,9]).includes(Math.round(elapsed/STEP))){
++         const pix=new Uint8Array(canvas.width*canvas.height*4);
++         gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pix);
++         let hash=2166136261, peak=0, count=0;
++         for(let i=0;i<pix.length;i+=4){peak=Math.max(peak,pix[i]);count+=pix[i]>8;hash=Math.imul(hash^pix[i]^pix[i+1]<<8^pix[i+2]<<16,16777619);}
++         window.fireTrace?.(JSON.stringify([performance.now(),'frame.proof',{time:elapsed,hash:hash>>>0,redPeak:peak,litPixels:count,glError:gl.getError(),renderer:window.__fireConfig?.renderer}]));
++       }
++       if(elapsed>=(qaParams.has("compareStock")?Number(qaParams.get("compareStop")||.3333):qaParams.has("compareDepth32")?.9:.3333)){paused=true;document.querySelector('#pause').textContent='Resume';window.__fireReady=true;}
++     }
++    }
+@@ -1184 +1214,17 @@
+-      simProgram = program(simulation()); renderProgram = program(rendering()); presentProgram = program(presentation);
++      const basicFixture=(matchedDisc||qaParams.has('compareFixed'))&&initialPreset==='sooty-plume';if(matchedDisc&&!basicFixture)throw Error('Matched disc requires Sooty Plume.');
++      const specialize=(src,kind)=>{
++        if(!basicFixture)return src;
++        src=src.replace('uniform float woodEnabled,woodSigma,woodBark;','const float woodEnabled=0.;uniform float woodSigma,woodBark;');
++        if(kind==='sim')return src.replace('uniform float sourceEnabled;','const float sourceEnabled=0.;')
++          .replace('uniform int emitterKind;','const int emitterKind=1;');
++        return src.replace('uniform float woodSurfaceVisible;','const float woodSurfaceVisible=0.;')
++          .replace('uniform int visibleEmitter;',matchedDisc?'const int visibleEmitter=0;':'const int visibleEmitter=1;');
++      };
++      window.fireTrace?.(JSON.stringify([performance.now(),'namedProgram.begin',basicFixture?'sim.sooty-plume':'sim.general']));
++      simProgram=program(specialize(simulation(),'sim'));
++      window.fireTrace?.(JSON.stringify([performance.now(),'namedProgram.begin',basicFixture?'render.sooty-plume':'render.general']));
++      renderProgram=program(specialize(rendering(),'render'));presentProgram=program(presentation);
++      if(basicFixture){for(const k of ['preset','restart','ignite-fuel','fuel-tool','fuel','source-guide']){
++        document.getElementById(k)?.addEventListener('click',ev=>{ev.preventDefault();ev.stopImmediatePropagation();},true);
++      }}
++      window.fireTrace?.(JSON.stringify([performance.now(),'startup.programs.ready',basicFixture]));
+@@ -1227,2 +1273,2 @@
+-        fetch('source/source-native.rgba8.bin').then(r => { if (!r.ok) throw new Error('Source field missing'); return r.arrayBuffer(); }),
+-        fetch('source/halfwidth-native.r8.bin').then(r => { if (!r.ok) throw new Error('Source thickness missing'); return r.arrayBuffer(); })
++        fetch('source/source-native.rgba8.bin?v=studio-rc-20').then(r => { if (!r.ok) throw new Error('Source field missing'); return r.arrayBuffer(); }),
++        fetch('source/halfwidth-native.r8.bin?v=studio-rc-20').then(r => { if (!r.ok) throw new Error('Source thickness missing'); return r.arrayBuffer(); })
+@@ -1234 +1280 @@
+-      canvas.width = 1920; canvas.height = 1080;
++      canvas.width = (qaParams.has("proofCapture")||qaParams.has("compareReduced"))?480:1920; canvas.height = (qaParams.has("proofCapture")||qaParams.has("compareReduced"))?270:1080;
+--- a/pyro-gpu/solver.js
++++ b/pyro-gpu/solver.js
+@@ -0,0 +1 @@
++import {specializeMatchedEntry} from './matched-specialize.js?v=studio-rc-20';
+@@ -232 +233 @@
+-    const response = await fetch(new URL('../source/source-native.rgba8.bin', import.meta.url));
++    const response = await fetch(new URL('../source/source-native.rgba8.bin?v=studio-rc-20', import.meta.url));
+@@ -291 +292 @@
+-    const shaders = simulationShaders(this.N, this.D,{flowSupport:this.adaptive});
++    const shaders = simulationShaders(this.N,this.D,{flowSupport:this.adaptive,matchedDisc:new URL(location.href).searchParams.get('matchedDisc')==='1'});
+@@ -295,2 +296,11 @@
+-    for (const [name, code] of Object.entries(shaders))
+-      this.pipelines[name] = await this.pipeline(code, name);
++    const auditQuery=new URL(location.href).searchParams;
++    this.specializedDisc=auditQuery.get('matchedDisc')==='1' && auditQuery.get('specializeDisc')==='1' && auditQuery.has('compare') && auditQuery.get('firePreset')==='sooty-plume' && !this.adaptive;
++    this.specializedLayouts=new WeakMap();
++    for(const [name,code] of Object.entries(shaders)){
++      if(this.specializedDisc && (name==='correctVelocity'||name==='correctScalar')){
++        const fixture=specializeMatchedEntry(code);
++        const pipeline=await this.pipeline(fixture.code,name);
++        this.specializedLayouts.set(pipeline,new Set(fixture.bindings));
++        this.pipelines[name]=pipeline;
++      } else this.pipelines[name]=await this.pipeline(code,name);
++    }
+@@ -321 +331 @@
+-    if (d.features.has('timestamp-query')) {
++    if (d.features.has('timestamp-query') && !new URL(location.href).searchParams.has('timingOnly')) {
+@@ -554 +564 @@
+-        new URL('./objects/' + (requested==='cybr-tree'?'forest-tree/wood-solid.rgba16.bin':['logs','house','wood-sigil'].includes(requested)?requested+'/solid.rgba16.bin':requested+'.rgba16.bin'), import.meta.url),
++        new URL('./objects/' + (requested==='cybr-tree'?'forest-tree/wood-solid.rgba16.bin?v=studio-rc-20':['logs','house','wood-sigil'].includes(requested)?requested+'/solid.rgba16.bin?v=studio-rc-20':requested+'.rgba16.bin?v=studio-rc-20'), import.meta.url),
+@@ -577 +587 @@
+-        const bytes=await(await fetch(new URL('voxel-owners.bin',base))).arrayBuffer();
++        const bytes=await(await fetch(new URL('voxel-owners.bin?v=studio-rc-20',base))).arrayBuffer();
+@@ -582 +592 @@
+-        this.woodFluxMetadata=await this.woodFlux.loadMetadata(new URL(requested==='cybr-tree'?'../flux-metadata.rgba32.bin':'flux-metadata.rgba32.bin',base));
++        this.woodFluxMetadata=await this.woodFlux.loadMetadata(new URL(requested==='cybr-tree'?'../flux-metadata.rgba32.bin?v=studio-rc-20':'flux-metadata.rgba32.bin?v=studio-rc-20',base));
+@@ -627,0 +638,2 @@
++    const fixture=this.specializedLayouts?.get(pipeline);
++    if(fixture){items=items.filter(([slot])=>fixture.has(slot));if(new Set(items.map(([slot])=>slot)).size!==fixture.size)throw Error('Matched disc binding mismatch');}
+@@ -1178,0 +1191 @@
++    if(this.specializedDisc && (this.objectId || this.effect[0]>=21))throw Error('Matched disc protection: source/object changed');
+@@ -1321,0 +1335 @@
++    if(this.matchedViewAtAge)this.camera(this.matchedViewAtAge(this.time));
+--- a/pyro-gpu/app.js
++++ b/pyro-gpu/app.js
+@@ -0,0 +1 @@
++import {matchedViewMode,comparisonCamera,recordComparison} from '../matched-camera.js?v=studio-rc-20';
+@@ -144 +145,3 @@
+-  function camera() {
++  const matchedMode=matchedViewMode(new URL(location.href).searchParams);
++  function camera(at=solver?.time??0) {
++    if(matchedMode)return comparisonCamera(matchedMode,at);
+@@ -205,2 +208,2 @@
+-  function viewUniform() {
+-    const c = camera(),
++  function viewUniform(at) {
++    const c = camera(at),
+@@ -598 +601 @@
+-    solver.objectId = activeFire.object || null;
++    const matchedDisc=new URL(location.href).searchParams.get('matchedDisc')==='1';if(matchedDisc&&activeFire.id!=='sooty-plume')throw Error('Matched disc requires Sooty Plume.');solver.objectId=matchedDisc?null:(activeFire.object||null);
+@@ -792,0 +796 @@
++        if(matchedMode)solver.matchedViewAtAge=viewUniform;
+@@ -799 +803,6 @@
+-        dirty = revision !== drawnRevision;
++        if(params.has('compare')&&!paused){
++           recordComparison(simulation,solver.time,result.substeps,matchedMode);
++           (window.__fireTimes??=[]).push([performance.now(),solver.time,result.substeps]);
++           if(solver.time>=Number(params.get('compareStop')||2.99999)) {paused=true; await solver.drain(); sync(); window.__fireReady=true;}
++         }
++         dirty = revision !== drawnRevision;
+@@ -804 +813 @@
+-          if (params.has('qa') && trace.length <= 5)
++          if (!params.has('timingOnly') && params.has('qa') && trace.length <= 5)
+@@ -817 +826 @@
+-            params.has('qa') &&
++            !params.has('timingOnly') && params.has('qa') &&
+@@ -823 +832 @@
+-          if (params.has('stop') && solver.time >= Number(params.get('stop')) && !saved) {
++          if (!params.has('timingOnly') && params.has('stop') && solver.time >= Number(params.get('stop')) && !saved) {
+@@ -864,0 +874,2 @@
++    if(params.has('compare'))window.__fireConfig={renderer:solver.adapter.description||solver.adapter.device||solver.adapter.vendor,adapter:solver.adapter,camera:camera(),grid:[solver.nx,solver.ny,solver.nz]};
++    window.fireTrace?.(JSON.stringify([performance.now(),"first-compute-present.begin",simulation]));
+@@ -866,0 +878 @@
++    window.fireTrace?.(JSON.stringify([performance.now(),"first-compute-present.end",simulation]));
+diff --git a/matched-camera.js b/matched-camera.js
+new file mode 100644
+--- /dev/null
++++ b/matched-camera.js
+@@ -0,0 +1,33 @@
++const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
++const normalized=v=>v.map(x=>x/Math.hypot(...v));
++const minus=(a,b)=>a.map((x,i)=>x-b[i]);
++const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
++export const anchors=Object.freeze([[0,.14,0],[.16,.14,0],[-.16,.14,0],[0,1,0],[0,2.4,0],[.75,0,1],[-.75,0,-1],[0,3.4,.2]]);
++export function matchedViewMode(q){
++ if(q.get('matchedDisc')!=='1'||!q.has('compare'))return null;
++ const mode=q.get('matchedView'); return mode==='locked'||mode==='orbit'?mode:null;
++}
++export function comparisonCamera(mode,age){
++ const a=Math.max(0,Math.min(1,(age-.75)/6.5)),u=a*a*(3-2*a);
++ const deg=mode==='orbit'?16-30*u:16,yaw=deg*Math.PI/180;
++ const eye=[13*Math.sin(yaw),3.5,13*Math.cos(yaw)],forward=normalized(minus([0,2.4,0],eye));
++ const right=normalized(cross(forward,[0,1,0]));
++ return {eye,forward,right,up:cross(right,forward),tan:.3443276133/1.65,aspect:16/9};
++}
++export function projectAnchor(c,w){
++ const d=minus(w,c.eye),z=dot(d,c.forward);
++ if(z<=0)throw Error('Anchor behind camera');
++ return [.5+.5*dot(d,c.right)/(z*c.tan*c.aspect),.5-.5*dot(d,c.up)/(z*c.tan)];
++}
++export function comparisonSnapshot(mode,age){
++ const camera=comparisonCamera(mode,age);
++ return {mode,age,camera,anchors:anchors.map(world=>({world,uv:projectAnchor(camera,world)}))};
++}
++export function recordComparison(backend,age,steps,mode){
++ if(!mode)return;
++ const r=globalThis.__fireMatchedCamera??={backend,submitted:0,solverSteps:0,first:null,last:null};
++ if(!r.first)r.first={...comparisonSnapshot(mode,age),wall:performance.now()};
++ // Track unique work submit/draw, not RAF count or display refresh.
++ r.submitted++;r.solverSteps+=steps;
++ r.last={age,wall:performance.now()};r.snapshot=()=>comparisonSnapshot(mode,r.last.age);
++}
+diff --git a/pyro-gpu/matched-specialize.js b/pyro-gpu/matched-specialize.js
+new file mode 100644
+--- /dev/null
++++ b/pyro-gpu/matched-specialize.js
+@@ -0,0 +1,43 @@
++/* Fixture identity must be checked on CPU before this code can be selected. */
++export function specializeMatchedEntry(wgsl) {
++ const sections = new Map();
++ const clean = wgsl.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, m=>m.replace(/[^\n]/g,' '));
++ const starts = [...clean.matchAll(/\bfn\s+(\w+)\s*\(/g)];
++ for(const m of starts){
++  const from=m.index, body=clean.indexOf('{',from); let pos=body+1, nested=1;
++  while(nested&&pos<clean.length){const ch=clean[pos++];if(ch==='{')nested++;if(ch==='}')nested--;}
++  if(nested)throw Error('Unbalanced fixture WGSL');
++  sections.set(m[1],{from,pos,text:wgsl.slice(from,pos)});
++ }
++ const edit=(name,fn)=>{
++   if(!sections.has(name))throw Error('Missing fixture function '+name);
++   const item=sections.get(name);item.text=fn(item.text);
++ };
++ edit('isPower',()=> 'fn isPower()->bool{return false;}');
++ edit('objectDistance',()=> 'fn objectDistance(x: vec3f)->f32{return 10.;}');
++ edit('charge',()=> 'fn charge(x:vec3f)->f32{if(p.source.w<.5||p.step.z<0.||(p.effect.w<.5&&p.step.z>p.effect.z)){return 0.;}return matchedFeed(x);}');
++ edit('sourceVelocity',()=> 'fn sourceVelocity(x:vec3f)->vec3f{return vec3f(0.,1.,0.);}');
++ edit('main',s=>{
++   const required=[
++    ['if(isPower()&&p.source.w>.5){out+=powerForce(x)*p.step.x;}',''],
++    [/var s=0\.;var sourceExpansion=45\.;[^]*?\}else\{s=charge\(x\);(.*?)\}\s*if\(i\.y==0u\)/s,'let s=charge(x);let sourceExpansion=45.;$1\n if(i.y==0u)'],
++    [/if\(abs\(object.tint.w\)>\.5\)\{[^]*?expansion\+=woodFluxVolumeSource\(i,N,p.step.x\);\s*\}/,''],
++    [/let s=charge\(x\);if\(abs\(object.tint.w\)>\.5&&objectDistance\(x\)>=-\.02\)\{[^]*?\}else if\(s>0\.\)\{/,'let s=charge(x);if(s>0.){'],
++    ['if(isPower()){c.w=powerOxygen(c.w,floorAdded);}','']
++   ];
++   for(const [a,b] of required)s=s.replace(a,b);
++   if(/powerForce\(|powerInjection\(|woodFluxVolumeSource\(|woodFluxDensity\(|powerIgnition\(|surfaceState\(/.test(s))throw Error('Unexpected active fixture branch');
++   return s;
++ });
++ const active = new Set();
++ const calls = (name)=>{
++   if(active.has(name))return;const f=sections.get(name);if(!f)return;
++   active.add(name);
++   for(const m of f.text.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'').matchAll(/\b(\w+)\s*\(/g))calls(m[1]);
++ };
++ calls('main');
++ let rewritten=wgsl;for(const [name,f] of [...sections].reverse())rewritten=rewritten.slice(0,f.from)+(active.has(name)?f.text:'')+rewritten.slice(f.pos);
++ const used=[...active].map(n=>sections.get(n).text).join('\n').replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'');
++ const bindings=[...rewritten.matchAll(/@group\(0\)\s*@binding\((\d+)\)\s*var(?:<[^>]+>)?\s+(\w+)/g)].filter(m=>new RegExp('\\b'+m[2]+'\\b').test(used)).map(m=>Number(m[1]));
++ return {code:rewritten, bindings};
++}
+--- a/pyro-gpu/shaders.js
++++ b/pyro-gpu/shaders.js
+@@ -9 +9 @@
+-export function simulationShaders(N=128,D=256,{flowSupport=false}={}){
++export function simulationShaders(N=128,D=256,{flowSupport=false,matchedDisc=false}={}){
+@@ -94,0 +95 @@
++${matchedDisc?"fn matchedFeed(q:vec3f)->f32{let a=clamp((length(q.xz)-.10)/.06,0.,1.);let y=(q.y-.14)/.05;return select(0.,(1.-a*a*(3.-2.*a))*exp(-y*y),q.y>=0.&&abs(y)<3.);}":""}
+@@ -98,0 +100 @@
++${matchedDisc?"if(p.source.w>.5){return matchedFeed(x);}":""}
+@@ -139,0 +142,2 @@
++${matchedDisc?"if(p.source.w>.5){return vec3f(0.,1.,0.);}":""}
++
+@@ -474,0 +479 @@
++${matchedDisc?"let nn=max(abs(at-vec3f(0.,.14,0.))-vec3f(halfBrick),vec3f(0.));sourceLive=length(nn.xz)<=.16&&nn.y<=.15;":""}

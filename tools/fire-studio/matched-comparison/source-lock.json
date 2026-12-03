@@ -1,0 +1,29 @@
+{
+  "base": "960470167ec18968a3b53ca2026286cc5310f4a5",
+  "files": {
+    "fire.js": {
+      "base_sha256": "fdf3122823e2aa1ee25dce2225c09b4a185ed1279ffa3b1abd079ca87ff82fc1",
+      "fixture_sha256": "0ae8db9d736ebc99ec263af5c2b18cabae5e7d7971cd3a1ccb3e174cab327fe4"
+    },
+    "pyro-gpu/solver.js": {
+      "base_sha256": "12b889f69701b2e9536dfa1c49c3d75eae9f10b56d9575a94af6258894d704d5",
+      "fixture_sha256": "0859d3e9781148a7ca73146744e68cf841032dd5ac1285cfa7cabb566438e3fc"
+    },
+    "pyro-gpu/app.js": {
+      "base_sha256": "623128c7d9ae163e9bb90d42492f9b2608fd549ff85e87715478929b8e12318f",
+      "fixture_sha256": "17001774966554a19fc989d94bbf15561036ead30405cbdf27505bbd12b712cc"
+    },
+    "matched-camera.js": {
+      "base_sha256": null,
+      "fixture_sha256": "5a542c3b190eee8f9b40d272a75bbca6f86ae90eceea01c49fa080fd537c4424"
+    },
+    "pyro-gpu/matched-specialize.js": {
+      "base_sha256": null,
+      "fixture_sha256": "45868c175131a91ca39cbbd0e1df5b30aa07ba7017d552a5d349c2b06bf2acdb"
+    },
+    "pyro-gpu/shaders.js": {
+      "base_sha256": "385a0bb3a2cf687d8e3e144f0e201d01a9e973cb4e590043b19f18db65c5dc48",
+      "fixture_sha256": "e6dea4359ac6209e199d07937d83238c6899597be3f34a413f02d4388a5b0e4e"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "mode": "actual Chromium compositor packets, VFR retimed to 8 seconds without synthesized frames; not display FPS or bitwise simulation parity",
+  "lighting": {
+    "ambient": 0,
+    "tint": "#a9c9ff",
+    "bounce": 0,
+    "key": 0,
+    "keyColor": "#fff0da",
+    "keyAz": -55,
+    "keyHeight": 5,
+    "keyBeam": 38,
+    "rim": 0,
+    "rimColor": "#96bfff",
+    "rimAz": 145,
+    "rimHeight": 4,
+    "rimBeam": 42,
+    "aimX": 0,
+    "aimY": 1.4
+  },
+  "crop": {
+    "x": 285.4375,
+    "y": 179,
+    "width": 1349.109375,
+    "height": 757.984375,
+    "top": 179,
+    "right": 1634.546875,
+    "bottom": 936.984375,
+    "left": 285.4375
+  },
+  "modes": {
+    "legacy": {
+      "finalAge": 8.033333333333315,
+      "actualSubmitted": 237,
+      "positiveSubsteps": 241,
+      "browserFramesCaptured": 236,
+      "distinctSequentialJpegPackets": 236,
+      "captureWallSeconds": 7.822287082672119,
+      "playbackRetimedToSeconds": 8,
+      "ptsMultiplier": 1.0188835970563,
+      "maxFinalProjectedLandmarkDeltaFromShallowUV": 0.0,
+      "stream": {
+        "width": 900,
+        "height": 506,
+        "duration": "8.001000",
+        "nb_frames": "237"
+      },
+      "file": "Fire-legacy-Matched-Orbit.mp4",
+      "sha256": "3eea7f781a37af90396759ea27dbf206c858563347e12bb31a629dec3d1c63c7"
+    },
+    "volume": {
+      "finalAge": 8.016666666666644,
+      "actualSubmitted": 480,
+      "positiveSubsteps": 494,
+      "browserFramesCaptured": 290,
+      "distinctSequentialJpegPackets": 290,
+      "captureWallSeconds": 3.3194711208343506,
+      "playbackRetimedToSeconds": 8,
+      "ptsMultiplier": 2.4009848888207035,
+      "maxFinalProjectedLandmarkDeltaFromShallowUV": 0.0,
+      "stream": {
+        "width": 900,
+        "height": 506,
+        "duration": "8.001000",
+        "nb_frames": "291"
+      },
+      "file": "Fire-volume-Matched-Orbit.mp4",
+      "sha256": "8f0c8e015b3e33ebef38c43f9d26c7609b3eff9f65b2b6905bb9f4915b04061f"
+    },
+    "sparse": {
+      "finalAge": 8.016666666666644,
+      "actualSubmitted": 480,
+      "positiveSubsteps": 494,
+      "browserFramesCaptured": 325,
+      "distinctSequentialJpegPackets": 325,
+      "captureWallSeconds": 3.8349170684814453,
+      "playbackRetimedToSeconds": 8,
+      "ptsMultiplier": 2.078271800322391,
+      "maxFinalProjectedLandmarkDeltaFromShallowUV": 0.0,
+      "stream": {
+        "width": 900,
+        "height": 506,
+        "duration": "8.001000",
+        "nb_frames": "326"
+      },
+      "file": "Fire-sparse-Matched-Orbit.mp4",
+      "sha256": "56d7752df78b99870b9165f7a8bee79acebecd6e1ebe3defc2b7a7f66c6f7e42"
+    }
+  }
+}
